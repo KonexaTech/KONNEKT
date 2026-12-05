@@ -1,0 +1,19 @@
+# KONNEKT beta blockers
+
+**Release decision: HOLD.** These are evidence-backed blockers as of 5 December 2026. A local proposal or passing fixture test is not proof of staging deployment or product acceptance.
+
+| Blocker | Verified state | Required next action |
+| --- | --- | --- |
+| Staging authorization and cleanup | PR #36 records a revoked, still-unexpired access token retaining private backup access. Passkey-backup RLS lacks the restrictive session/MFA/deletion/beta gate, and authenticated has unnecessary `TRUNCATE`, `TRIGGER`, `REFERENCES` grants. Social cleanup previously left two newly created test objects despite an error-free SDK response. Proposed fixes and exact rollbacks are not applied/deployed. | Owner reviews each independent staging-only SQL change and cleanup function; confirm current catalogs/definitions first, apply only approved changes to the existing staging project, deploy the staging function, and rerun scoped positive/negative checks. Never apply these files to production or remove unknown data. |
+| Existing social authorization | Read-only staging inventory confirms both media buckets are private and migration `20261122173615` already installed; nine scoped media authorization checks passed in recorded runs. Those checks do not prove all current-session/passkey/cleanup gates, device playback, or immediate invalidation of already-issued signed URLs. | Do not reapply the visibility migration. Verify final-candidate access and cleanup after separately approved server changes; retain bearer-URL expiry limitations in acceptance notes. |
+| PR #40 signed staging APK | Exact-source code checks passed, but the available Android workflow log excerpt does not prove a successful run conclusion or provide confirmed APK/signature/source evidence. No final APK is claimed. | Check the exact workflow run and artifact on head `a890ec9b4389f65b991aa9771d9c475997dfb5a2`; confirm package, min SDK, APK hash, pinned certificate fingerprint and source SHA. Reuse existing authorized signing secrets/certificate. If secrets are missing, the owner must restore the existing repository secrets/variable—never create a replacement key. |
+| Two-device Android acceptance | No physical installation, same-key update, actual microphone/speaker, calls, push or network-recovery result is present in the cited CI. Browser mocks and synthetic audio are not substitutes. | Follow the physical test procedure in the task response, using the exact verified APK, two approved staging accounts, Wi-Fi and cellular data, and retain sanitized evidence. |
+| Release operations | Backup/restore, account-deletion fulfillment, operational monitoring and final privacy/legal review remain separate gates. Beta admission is not evidence that the supervised beta is enabled or safe. | Owner completes and documents these gates before authorizing any testers or public release. |
+
+## Verified CI boundary
+
+- PR #36 head `33ffa6dde9766da6016cc5f244d5da8f2519da52`: CI output shows 118 passed and 0 failed; browser output shows 89 passed and 0 failed. CI also runs a dedicated PostgreSQL concurrency test. These results do not prove live staging changes or physical acceptance.
+- PR #40 head `a890ec9b4389f65b991aa9771d9c475997dfb5a2`: exact-source verification reports 117 passed, 0 failed, 1 locally skipped real-PostgreSQL test; CI has a separate PostgreSQL race-test job. The staging APK run's final success/artifact remains unconfirmed in available evidence.
+- PR #41 head `9d514ef4809e93c73dc410c586849934bcbbdfe0`: read-only inventory CI reports 118 passed, 0 failed, 1 locally skipped case; browser output shows 89 passed, and the dedicated PostgreSQL concurrency job ran. This inventory performs no infrastructure changes.
+
+No merge, production migration, public release, account deletion, paid-service activation, Firebase adoption, or signing-key replacement is authorized by this report.
