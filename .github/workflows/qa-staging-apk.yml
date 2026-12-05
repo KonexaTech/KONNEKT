@@ -16,6 +16,11 @@ on:
       - repair/beta-readiness-audit-20261205
     paths:
       - '.github/workflows/qa-staging-apk.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'scripts/validate-build-isolation.mjs'
+      - 'scripts/validate-staging-build-request.mjs'
 
 
 permissions:
