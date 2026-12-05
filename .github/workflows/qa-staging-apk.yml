@@ -21,14 +21,18 @@ on:
       - 'vite.config.js'
       - 'scripts/validate-build-isolation.mjs'
       - 'scripts/validate-staging-build-request.mjs'
+      - 'scripts/android-emulator-acceptance.mjs'
+      - 'scripts/android-emulator-ci.sh'
 
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   android-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       KONNEKT_BUILD_TARGET: staging
 
@@ -207,6 +211,12 @@ jobs:
           test -n "$AAPT"
           node scripts/android-apk-evidence.mjs android/app/build/outputs/apk/debug/app-debug.apk "$APKSIGNER" "$AAPT" android/app/build/outputs/apk/debug/apk-evidence.json
 
+      - name: Install and launch signed APK on Android 8 emulator; verify pinned in-place update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_STAGING_CERTIFICATE: ${{ steps.staging_signing.outputs.certificate_sha256 }}
+        run: bash scripts/android-emulator-ci.sh
+
       - name: Upload historical QA-branch APK
         # New manual/audit builds retain no APK in this public repository.
         # Private APK distribution requires an approved private destination.
@@ -220,11 +230,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Upload signing and source evidence only
-        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/repair/beta-readiness-audit-20261205'
+        if: always() && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/repair/beta-readiness-audit-20261205')
         uses: actions/upload-artifact@v4
         with:
           name: KONNEKT-Staging-Build-Evidence-${{ github.sha }}
-          path: android/app/build/outputs/apk/debug/apk-evidence.json
+          path: |
+            android/app/build/outputs/apk/debug/apk-evidence.json
+            android/app/build/outputs/apk/debug/android-emulator-fresh.json
+            android/app/build/outputs/apk/debug/android-emulator-upgrade.json
           if-no-files-found: error
           retention-days: 14
 
