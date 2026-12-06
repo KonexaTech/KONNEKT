@@ -21,7 +21,7 @@ export function validateBaseline({ apk, metadata, current }) {
   if (current?.package !== baselinePin.package || current.certificateSha256 !== baselinePin.certificateSha256 || current.minSdk !== 26 || current.versionCode < baselinePin.versionCode) throw new Error('Historical baseline cannot establish this candidate update identity.');
 }
 function execute(file, args, timeout = 120000) {
-  return execFileSync(file, args, { encoding: 'utf8', timeout, maxBuffer: 2 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync(file, args, { encoding: 'utf8', timeout, maxBuffer: 8 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 export async function acceptEmulator({ phase, apkPath, metadataPath, output, baselinePath, baselineMetadataPath, env = process.env }) {
@@ -59,6 +59,11 @@ export async function acceptEmulator({ phase, apkPath, metadataPath, output, bas
   const adb = args => execute(env.ADB || 'adb', ['-s', env.ANDROID_SERIAL || 'emulator-5554', ...args]);
   if (adb(['shell', 'getprop', 'ro.build.version.sdk']).trim() !== '26') throw new Error('This acceptance run requires a genuine API26 emulator.');
   report.emulatorAbi = adb(['shell', 'getprop', 'ro.product.cpu.abi']).trim();
+  try {
+    const info = adb(['shell', 'dumpsys', 'webviewupdate']);
+    const version = /Current WebView package.*: \(([^,\n]+), ([^)\n]+)\)/.exec(info);
+    if (version) report.webView = { provider: version[1], version: version[2] };
+  } catch { report.webView = { version: 'unavailable' }; }
   const launch = async () => {
     const badging = execute(env.AAPT, ['dump', 'badging', apkPath]);
     const activity = /^launchable-activity: name='([^']+)'/m.exec(badging)?.[1];
@@ -76,14 +81,24 @@ export async function acceptEmulator({ phase, apkPath, metadataPath, output, bas
         if (rendered) break;
       } catch { /* Android can briefly be busy while WebView starts. */ }
     }
-    if (!rendered) throw new Error('The staging activity launched but its actual welcome UI did not render.');
+    if (!rendered) {
+      try {
+        const logs = adb(['logcat', '-d', '-t', '2000']);
+        report.runtimeFailureKinds = [...new Set(logs.match(/(?:SyntaxError|ReferenceError|TypeError|net::ERR_[A-Z_]+)/g) || [])];
+      } catch { report.runtimeFailureKinds = []; }
+      throw new Error('The staging activity launched but its actual welcome UI did not render.');
+    }
     return 'PASS';
+  };
+  const checkedLaunch = async () => {
+    try { return await launch(); }
+    catch (error) { error.emulatorReport = report; throw error; }
   };
   if (phase === 'fresh') {
     if (adb(['shell', 'pm', 'list', 'packages', pkg]).includes('package:' + pkg)) throw new Error('Fresh installation needs a separate empty emulator; never uninstall an existing app to hide a mismatch.');
     if (!/Success/.test(adb(['install', '--no-streaming', apkPath]))) throw new Error('Android refused the fresh signed APK.');
     report.freshInstall = 'PASS';
-    report.launchAndWelcome = await launch();
+    report.launchAndWelcome = await checkedLaunch();
     return finish();
   }
   if (!baselinePath || !baselineMetadataPath) {
@@ -117,7 +132,7 @@ export async function acceptEmulator({ phase, apkPath, metadataPath, output, bas
   report.baselineApkSha256 = previousMetadata.apkSha256;
   report.inPlaceUpdate = 'PASS'; report.privateSyntheticDataRetained = 'PASS';
   report.updateKind = previousMetadata.apkSha256 === current.apkSha256 ? 'identical-byte same-version signed reinstall' : previousMetadata.versionCode === current.versionCode ? 'same-version in-place package replacement' : 'version-increasing in-place update';
-  report.launchAndWelcome = await launch();
+  report.launchAndWelcome = await checkedLaunch();
   return finish();
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -125,7 +140,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try {
     await acceptEmulator({ phase, apkPath, metadataPath, output, baselinePath, baselineMetadataPath });
   } catch (error) {
-    writeFileSync(output, JSON.stringify({ sourceCommit: process.env.GITHUB_SHA, phase, status: 'FAIL', reason: String(error.message).split('\n')[0], physicalAndroid: 'NOT RUN', authenticatedJourney: 'NOT RUN' }, null, 2) + '\n');
+    writeFileSync(output, JSON.stringify({ ...error.emulatorReport, sourceCommit: process.env.GITHUB_SHA, phase, status: 'FAIL', reason: String(error.message).split('\n')[0], physicalAndroid: 'NOT RUN', authenticatedJourney: 'NOT RUN' }, null, 2) + '\n');
     throw new Error('KONNEKT emulator acceptance failed; inspect the sanitized phase evidence.');
   }
 }

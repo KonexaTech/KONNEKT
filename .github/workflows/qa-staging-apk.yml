@@ -23,6 +23,7 @@ on:
       - 'scripts/validate-staging-build-request.mjs'
       - 'scripts/android-emulator-acceptance.mjs'
       - 'scripts/android-emulator-ci.sh'
+      - 'scripts/publish-private-apk.mjs'
 
 
 permissions:
@@ -110,6 +111,13 @@ jobs:
         env:
           VITE_SUPABASE_URL: 'https://oiwtfkgrnpzirghbsvim.supabase.co' # exact source-pinned QA project, never production
         run: node scripts/verify-staging-bundle.mjs
+
+      - name: Verify compiled legacy welcome and existing navigation
+        env:
+          KONNEKT_TEST_LEGACY_BUILD: '1'
+        run: |
+          npx playwright install --with-deps chromium
+          node --test tests/browser/legacy-build.test.mjs
 
       - name: Verify website assets
         run: |
@@ -217,6 +225,13 @@ jobs:
           EXPECTED_STAGING_CERTIFICATE: ${{ steps.staging_signing.outputs.certificate_sha256 }}
         run: bash scripts/android-emulator-ci.sh
 
+      - name: Publish current-job APK only to the approved private draft channel
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/repair/beta-readiness-audit-20261205'
+        env:
+          KONNEKT_PRIVATE_APK_PUBLISH_TOKEN: ${{ secrets.KONNEKT_PRIVATE_APK_PUBLISH_TOKEN }}
+          EXPECTED_STAGING_CERTIFICATE: ${{ steps.staging_signing.outputs.certificate_sha256 }}
+        run: node scripts/publish-private-apk.mjs
+
       - name: Upload historical QA-branch APK
         # New manual/audit builds retain no APK in this public repository.
         # Private APK distribution requires an approved private destination.
@@ -238,6 +253,7 @@ jobs:
             android/app/build/outputs/apk/debug/apk-evidence.json
             android/app/build/outputs/apk/debug/android-emulator-fresh.json
             android/app/build/outputs/apk/debug/android-emulator-upgrade.json
+            android/app/build/outputs/apk/debug/private-publication.json
           if-no-files-found: error
           retention-days: 14
 

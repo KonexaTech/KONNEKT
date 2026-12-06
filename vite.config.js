@@ -1,6 +1,7 @@
 
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import legacy from '@vitejs/plugin-legacy';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { validateBuildIsolation } from './scripts/validate-build-isolation.mjs';
@@ -13,9 +14,22 @@ const pwaFiles = [
   'konnekt-512.png'
 ];
 
-export default defineConfig({
+export default defineConfig(({ mode: buildMode }) => ({
   plugins: [
     react(),
+    // Android8's original WebView predates Vite's modern-module baseline.
+    // Retain the same app and self-host the official legacy loader/polyfills.
+    ...(buildMode === 'staging' ? legacy({
+      targets: ['Chrome >= 61'], modernTargets: ['Chrome >= 64'], modernPolyfills: true
+    }) : []),
+    {
+      name: 'staging-url-api-compatibility',
+      transform(code, id) {
+        if (buildMode === 'staging' && id === path.resolve(process.cwd(), 'main.jsx')) {
+          return { code: "import 'core-js/actual/url/parse';\n" + code, map: null };
+        }
+      }
+    },
     {
       name: 'validate-konnekt-staging',
       config(_config, { mode }) {
@@ -56,4 +70,4 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true
   }
-});
+}));
