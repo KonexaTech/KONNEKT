@@ -115,6 +115,8 @@ jobs:
       - name: Verify compiled legacy welcome and existing navigation
         env:
           KONNEKT_TEST_LEGACY_BUILD: '1'
+          VITE_SUPABASE_URL: 'https://oiwtfkgrnpzirghbsvim.supabase.co'
+          VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_61aBpLRbHE_SRNhIbeFCqQ_JVl5oIlk'
         run: |
           npx playwright install --with-deps chromium
           node --test tests/browser/legacy-build.test.mjs

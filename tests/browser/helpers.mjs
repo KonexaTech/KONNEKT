@@ -15,7 +15,8 @@ export async function startServer({ preview = false } = {}) {
   await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve));
   const port = probe.address().port;
   await new Promise(resolve => probe.close(resolve));
-  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'pipe' });
+  const mode = process.env.KONNEKT_BUILD_TARGET === 'staging' ? ['--mode', 'staging'] : [];
+  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), ...mode, '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'pipe' });
   let logs = '';
   server.stdout.on('data', b => logs += b);
   server.stderr.on('data', b => logs += b);
@@ -103,9 +104,9 @@ export async function setup(base, options = {}) {
     const result = single(req) ? matches[0] || null : matches;
     return respond(result, method === 'POST' ? 201 : 200);
   });
-  if (options.signedIn !== false) await context.addInitScript(({ session }) => {
-    localStorage.setItem('sb-itkoagpigiifodfhoujt-auth-token', JSON.stringify(session));
-  }, { session });
+  if (options.signedIn !== false) await context.addInitScript(({ session, storageKey }) => {
+    localStorage.setItem(storageKey, JSON.stringify(session));
+  }, { session, storageKey: 'sb-' + new URL(process.env.VITE_SUPABASE_URL || 'https://itkoagpigiifodfhoujt.supabase.co').hostname.split('.')[0] + '-auth-token' });
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];
