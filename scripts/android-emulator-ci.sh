@@ -66,9 +66,14 @@ stop_emulator() {
 trap stop_emulator EXIT
 for PHASE in fresh upgrade; do
   # Separate newly-created AVDs: never uninstall/clear data to conceal an update failure.
+  # Use a separate console/ADB pair as the previous emulator may still be
+  # releasing its sockets after its launcher has exited.
+  EMULATOR_PORT=5554
+  if test "$PHASE" = upgrade; then EMULATOR_PORT=5556; fi
+  export ANDROID_SERIAL="emulator-$EMULATOR_PORT"
   NAME="konnekt-$PHASE-api26"
   printf 'no\n' | "$AVDMANAGER" create avd --name "$NAME" --package "$IMAGE" --device pixel
-  "$SDK/emulator/emulator" -avd "$NAME" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/konnekt-$PHASE-emulator.log" 2>&1 &
+  "$SDK/emulator/emulator" -avd "$NAME" -port "$EMULATOR_PORT" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/konnekt-$PHASE-emulator.log" 2>&1 &
   EMULATOR_PID=$!
   BOOTED=0
   for attempt in $(seq 1 180); do
@@ -78,6 +83,7 @@ for PHASE in fresh upgrade; do
   done
   if test "$BOOTED" != 1; then
     echo "API26 $PHASE emulator failed to boot; no installation acceptance claimed."
+    tail -n 80 "$RUNNER_TEMP/konnekt-$PHASE-emulator.log"
     exit 1
   fi
   "$ADB" -s "$ANDROID_SERIAL" shell input keyevent 82
