@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 export const ME = '11111111-1111-4111-8111-111111111111';
 export const OTHER = '22222222-2222-4222-8222-222222222222';
 export const CHAT = '33333333-3333-4333-8333-333333333333';
+export const FIXTURE_BACKEND_ORIGIN = new URL(process.env.VITE_SUPABASE_URL || 'https://itkoagpigiifodfhoujt.supabase.co').origin;
 export const user = { id: ME, aud: 'authenticated', role: 'authenticated', email: 'fixture@example.test', app_metadata: { provider: 'email' }, user_metadata: { full_name: 'Fixture Member' }, created_at: '2026-01-01T00:00:00Z' };
 const segment = value => Buffer.from(JSON.stringify(value)).toString('base64url');
 export const session = { access_token: `${segment({ alg: 'HS256', typ: 'JWT' })}.${segment({ sub: ME, exp: 4102444800, role: 'authenticated', aal: 'aal1' })}.${segment('fixture-signature')}`, refresh_token: 'fixture-refresh-token', expires_in: 3600, expires_at: 4102444800, token_type: 'bearer', user };
@@ -106,7 +107,7 @@ export async function setup(base, options = {}) {
   });
   if (options.signedIn !== false) await context.addInitScript(({ session, storageKey }) => {
     localStorage.setItem(storageKey, JSON.stringify(session));
-  }, { session, storageKey: 'sb-' + new URL(process.env.VITE_SUPABASE_URL || 'https://itkoagpigiifodfhoujt.supabase.co').hostname.split('.')[0] + '-auth-token' });
+  }, { session, storageKey: 'sb-' + new URL(FIXTURE_BACKEND_ORIGIN).hostname.split('.')[0] + '-auth-token' });
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];
