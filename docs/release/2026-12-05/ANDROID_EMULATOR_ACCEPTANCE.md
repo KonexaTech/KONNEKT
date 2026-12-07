@@ -1,0 +1,33 @@
+# Android 8 emulator installation and update acceptance
+
+This increment runs the already owner-signed APK in the same existing free GitHub Linux job. It uses Android SDK tools and two separate ephemeral API26 Google APIs AVDs (x86_64 when available, otherwise official x86; actual ABI recorded) with KVM. No paid device service, Firebase integration, new signing key, production deployment or public APK artifact is introduced. The job does not sign in or modify any existing backend account.
+
+The first AVD must have no staging app installed. The verifier independently checks the actual APK signature/package/minimum SDK against the existing owner pin, recomputes its SHA256 against exact-source CI metadata, inspects the embedded Capacitor package and staging-only JS backend, installs those bytes, launches the staging activity and requires the actual welcome LOG IN/SIGN UP UI to render with the process alive. Successful compilation alone does not satisfy this step.
+
+The second AVD installs the independently pinned historical artifact14891625629 from sourcee5563dc8b06326c514ae57f01520e4a3a8902eb0 only after its bytes, metadata, package, version, minimum SDK and certificate match. Baseline APK SHA256367a1532e39ae76b6eeb0c23ed0d93bb540675f439fd62912ae27df02a4a45bc; signerSHA256e51bf3bd756933063b6388251209374a953fbe5376c7e41bff846072caeb31eb. Both baseline and candidate signatures are reverified with Android apksigner and their embedded staging configuration is inspected. Archive extraction permits only the two expected bounded files. An unavailable/expired artifact or mismatched signer/integrity produces an explicit upgrade BLOCKED result and is never installed.
+
+A synthetic marker is placed in the baseline application's private Android files, then the candidate is installed with `adb install -r`. No uninstall, clear-data or downgrade option is used. Private marker retention and the candidate's actual launch/welcome UI are checked. This proves a scoped Android package-data continuity case, not preservation of every encryption key, WebView database or live account workflow.
+
+Current changes affect build/security tooling, so legitimate builds can yield identical application bytes. The report distinguishes an **identical-byte same-version signed reinstall**, a different-byte same-version package replacement and a version-increasing update. Identical hashes are not reported as new application code. Source provenance is the exact CI checkout plus externally generated hash/signing evidence; no fictitious embedded commit marker is claimed.
+
+Only sanitized JSON signing/source/emulator evidence is retained for new manual/audit runs; APKs, keystores, raw logcat and account data are not uploaded. Private APK distribution remains blocked until an approved private artifact destination/authorized transfer is available. The repository GITHUB_TOKEN cannot be assumed to write a separate private repository; no upload token or delivery URL is invented.
+
+No local emulator/adb is installed in this Cloud workspace, so the actual emulator results must be taken from the exact-source signed-build CI run, not inferred from script/unit checks. Physical Android8+ install/upgrade, authorized-account encryption/recovery, live calls/push, Wi-Fi/cellular and final live end-to-end acceptance remain separate NOT RUN gates even if the emulator cases pass.
+
+## Restricted private CI publisher
+
+The same signed-build job can now publish its **current generated APK file only** to a new draft prerelease in the existing private `KonexaTech/Konexa-Delivery` artifact channel. It checks the destination's private visibility before writing, requires exact-source matching signatures/checksums and both actual API26 emulator reports, inventories existing tags/drafts and refuses overwrites. It never substitutes the historical baseline as the delivered binary, even when byte hashes are identical. Physical-device and authenticated journey results remain NOT RUN in the handoff evidence.
+
+Owner setting required: create or supply a narrowly scoped fine-grained credential with **Contents: read/write on KonexaTech/Konexa-Delivery only**, then store it securely as `KONNEKT_PRIVATE_APK_PUBLISH_TOKEN` in **KonexaTech/KONNEKT → Settings → Secrets and variables → Actions → Repository secrets**. Apply an owner-controlled expiry/revocation policy. The existing repository `github.token` cannot write that other private repository; the agent's ambient GH_TOKEN must not be copied into persistent CI settings. No token value belongs in chat, source, artifacts or logs. If absent, CI records a specific BLOCKED private-publication result and uploads no public APK.
+
+The existing signing secrets/certificate pin remain unchanged and separate from publication credentials. No historical release or asset is overwritten. If GitHub refuses the private channel or a partial upload occurs, stop and inspect the private draft; do not silently reuse an old asset or fall back to this public source repository.
+
+## Android8 rendering repair under verification
+
+Run47565041906 installed the owner-signed API26 package and started its native activity, but the welcome text never rendered. The gate failed and did not continue to upgrade/publication. Vite's default modern-module output does not cover the original Android8 WebView. Staging now includes the official Vite legacy/SystemJS chunks and self-hosted polyfills for Chrome61+, retaining the same design, backend and signer. Production builds are not changed.
+
+The compiled fallback fixture caught an additional URL constructor/polyfill ordering failure after login: URL.parse was missing when constructing the controlled WebSocket transport. A pinned core-js3.51.0 URL API import runs at the staging entry after the legacy loader. The compiled actual fallback now renders SIGN UP/LOG IN, authenticates against isolated fixtures and visits all six existing tabs with no page/console errors. This is a compiled browser-fixture PASS, not native or live-provider acceptance. The actual API26 install/restart/retained-data gate must run on this new source before publishing.
+
+Modern+legacy JavaScript assets are2.41MiB. The emulator byte-inspection subprocess cap is now8MiB rather than2MiB, still bounded; this prevents rejecting the legitimate compatibility bundle with ENOBUFS. Signature/package/backend/source/checksum and actual welcome assertions are unchanged.
+
+Locked dependency installation, full audit(0 vulnerabilities), lint, source-isolation2 cases, manual-source1 case, emulator-baseline2 cases, private-publication3 cases and compiled legacy browser1 case passed locally. No current-source Android8 or physical-device PASS is inferred from these tests.

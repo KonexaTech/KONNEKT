@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 export const ME = '11111111-1111-4111-8111-111111111111';
 export const OTHER = '22222222-2222-4222-8222-222222222222';
 export const CHAT = '33333333-3333-4333-8333-333333333333';
+export const FIXTURE_BACKEND_ORIGIN = new URL(process.env.VITE_SUPABASE_URL || 'https://itkoagpigiifodfhoujt.supabase.co').origin;
 export const user = { id: ME, aud: 'authenticated', role: 'authenticated', email: 'fixture@example.test', app_metadata: { provider: 'email' }, user_metadata: { full_name: 'Fixture Member' }, created_at: '2026-01-01T00:00:00Z' };
 const segment = value => Buffer.from(JSON.stringify(value)).toString('base64url');
 export const session = { access_token: `${segment({ alg: 'HS256', typ: 'JWT' })}.${segment({ sub: ME, exp: 4102444800, role: 'authenticated', aal: 'aal1' })}.${segment('fixture-signature')}`, refresh_token: 'fixture-refresh-token', expires_in: 3600, expires_at: 4102444800, token_type: 'bearer', user };
@@ -15,7 +16,8 @@ export async function startServer({ preview = false } = {}) {
   await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve));
   const port = probe.address().port;
   await new Promise(resolve => probe.close(resolve));
-  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'pipe' });
+  const mode = process.env.KONNEKT_BUILD_TARGET === 'staging' ? ['--mode', 'staging'] : [];
+  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...(preview ? ['preview'] : []), ...mode, '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'pipe' });
   let logs = '';
   server.stdout.on('data', b => logs += b);
   server.stderr.on('data', b => logs += b);
@@ -103,9 +105,9 @@ export async function setup(base, options = {}) {
     const result = single(req) ? matches[0] || null : matches;
     return respond(result, method === 'POST' ? 201 : 200);
   });
-  if (options.signedIn !== false) await context.addInitScript(({ session }) => {
-    localStorage.setItem('sb-itkoagpigiifodfhoujt-auth-token', JSON.stringify(session));
-  }, { session });
+  if (options.signedIn !== false) await context.addInitScript(({ session, storageKey }) => {
+    localStorage.setItem(storageKey, JSON.stringify(session));
+  }, { session, storageKey: 'sb-' + new URL(FIXTURE_BACKEND_ORIGIN).hostname.split('.')[0] + '-auth-token' });
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];
