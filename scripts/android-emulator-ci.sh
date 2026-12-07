@@ -17,7 +17,6 @@ test -x "$APKSIGNER" && test -x "$AAPT"
 test -s "$APK" && test -s "$METADATA"
 # Free ephemeral GitHub Linux runner only. No hosted device service or live accounts.
 test -e /dev/kvm
-sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 python3 - "$SDKMANAGER" <<'PY'
 import subprocess,sys
 subprocess.run([sys.argv[1],'--licenses'],input='y\n'*100,text=True,stdout=subprocess.DEVNULL,check=True)
@@ -73,6 +72,10 @@ for PHASE in fresh upgrade; do
   export ANDROID_SERIAL="emulator-$EMULATOR_PORT"
   NAME="konnekt-$PHASE-api26"
   printf 'no\n' | "$AVDMANAGER" create avd --name "$NAME" --package "$IMAGE" --device pixel
+  # Runner device permissions can be reset after an emulator shuts down.
+  # Grant only this ephemeral runner user access before each independent AVD.
+  sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+  test -r /dev/kvm && test -w /dev/kvm
   "$SDK/emulator/emulator" -avd "$NAME" -port "$EMULATOR_PORT" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/konnekt-$PHASE-emulator.log" 2>&1 &
   EMULATOR_PID=$!
   BOOTED=0
