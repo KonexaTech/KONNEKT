@@ -7,6 +7,9 @@ Updated 14 December 2026. Application evidence below is pinned to `39f6b9864a0cb
 - [Repair checks](https://github.com/KonexaTech/KONNEKT/actions/runs/47784068757) and [exact-source Android CI](https://github.com/KonexaTech/KONNEKT/actions/runs/47784062211) passed, including owner-pinned signing, Android 8 emulator launch and same-signer in-place update.
 - [Signing evidence](https://github.com/KonexaTech/KONNEKT/actions/runs/47784062211/artifacts/16044252351) is listed. The public repository retains evidence only on the audit build ref. Physical Android and authenticated cross-device acceptance remain open.
 
+- Fresh local lint, web/mobile builds, 126 unit passes and 89 browser passes completed on this source. The default commands skipped one real-PostgreSQL fixture and the opt-in legacy scenario. The exact staging-mode bundle check and all four compiled Chromium checks passed separately, including the legacy scenario. The local PostgreSQL concurrency test still requires psql and a disposable konnekt_cleanup_test database. The package-lock audit reported zero findings.
+- [New private-candidate run](https://github.com/KonexaTech/KONNEKT/actions/runs/49299439438) was triggered on this exact source. Check its publication report or the approved private draft inventory for a verified asset.
+
 **Physical-device readiness remains open.** Existing UI automation covers representative journeys. An exhaustive action-by-action audit across all roles and viewports is still pending. Treat build, local fixture, hosted and physical evidence as separate checks.
 
 ## Exact continuation
