@@ -1,0 +1,18 @@
+# KONNEKT staging handover
+
+Updated 14 December 2026. Application evidence below is pinned to `39f6b9864a0cb93516290c1d51ecea1f037befda` on `repair/beta-readiness-audit-20261205`. The handover commit is separate from the application and release refs.
+
+## Evidence and decision
+
+- [Repair checks](https://github.com/KonexaTech/KONNEKT/actions/runs/47784068757) and [exact-source Android CI](https://github.com/KonexaTech/KONNEKT/actions/runs/47784062211) passed, including owner-pinned signing, Android 8 emulator launch and same-signer in-place update.
+- [Signing evidence](https://github.com/KonexaTech/KONNEKT/actions/runs/47784062211/artifacts/16044252351) is listed. The public repository retains evidence only on the audit build ref. Physical Android and authenticated cross-device acceptance remain open.
+
+**Physical-device readiness remains open.** Existing UI automation covers representative journeys. An exhaustive action-by-action audit across all roles and viewports is still pending. Treat build, local fixture, hosted and physical evidence as separate checks.
+
+## Exact continuation
+
+1. Use `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run build:mobile` and `npm run test:browser`. Keep the documented isolated staging backend. Local browser routing uses fixtures and does not prove live account behavior.
+2. Use qa-staging-apk.yml on an exact reviewed ref. Preserve the existing signing pin and use only the approved private draft publication path. The publication report can record BLOCKED even when Android CI is green. Record the actual private release asset and independently verify it before distribution.
+3. On two approved devices, test account login, profile, messaging and call/notification interactions, permission denial and restart. Verify stable-signer update with retained synthetic data and leave existing installs intact.
+
+Inspect managed cloud connectivity and credential metadata again if settings change. An HTTP 403 from the repository Secrets API prevents metadata readback. Use guarded CI or permitted management-plane checks to distinguish credential absence from authorization and network denial. Record only sanitized outcomes and exact source/run IDs. Do not expose secret values, change production or bypass distribution guards.
