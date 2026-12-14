@@ -25,3 +25,7 @@ Inspect managed cloud connectivity and credential metadata again if settings cha
 A read-only Actions job reads the original Android run's publication report and emits only an allowlisted success or blocker. It cannot publish an APK or disclose a private link. Use its result to distinguish a missing publication binding from a completed private draft.
 
 [UI control inventory](UI-CONTROLS.tsv) lists source declarations and bindings, with file and line references. It includes legacy markup and dynamic control factories. Counts are source entries, not executed actions. Use the existing browser suites and controlled device checks for runtime role coverage.
+
+## Verified sprint outcomes
+
+The [private publication evidence check](https://github.com/KonexaTech/KONNEKT/actions/runs/49302873293) confirmed `missing_KONNEKT_PRIVATE_APK_PUBLISH_TOKEN`. The owner must configure only that repository secret in KONNEKT Actions using an approved credential scoped to reading the destination repository and writing releases/assets in the existing private Konexa-Delivery repository. The signed candidate previously passed Android 8 CI, but this run never retained an APK in the public repository. Rerun qa-staging-apk.yml on the exact reviewed ref after the private binding is configured, then confirm PRIVATE_DRAFT_UPLOADED and verify the downloaded bytes. Preserve existing signing keys.
