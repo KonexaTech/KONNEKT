@@ -29,3 +29,15 @@ A read-only Actions job reads the original Android run's publication report and 
 ## Verified sprint outcomes
 
 The [private publication evidence check](https://github.com/KonexaTech/KONNEKT/actions/runs/49302873293) confirmed `missing_KONNEKT_PRIVATE_APK_PUBLISH_TOKEN`. The owner must configure only that repository secret in KONNEKT Actions using an approved credential scoped to reading the destination repository and writing releases/assets in the existing private Konexa-Delivery repository. The signed candidate previously passed Android 8 CI, but this run never retained an APK in the public repository. Rerun qa-staging-apk.yml on the exact reviewed ref after the private binding is configured, then confirm PRIVATE_DRAFT_UPLOADED and verify the downloaded bytes. Preserve existing signing keys.
+
+## Professional application sprint
+
+- **Before.** The Android asset installer would copy a misplaced launcher bitmap into a density folder without checking its dimensions.
+- **After.** The installer validates the existing five legacy and five adaptive foreground PNG dimensions before writing any generated launcher resources, and rejects an invalid splash image header.
+- **Verified locally.** Lint, all three targeted asset/permission tests, and the runtime feature census passed. All 33 fixture destinations opened with Back or main-tab navigation; 177 nested controls were observed and were left unverified unless separately exercised. These checks use mocks or disposable fixtures and do not establish hosted acceptance.
+- **Configuration still required.** The existing signed emulator build passed. The private publication report still requires KONNEKT_PRIVATE_APK_PUBLISH_TOKEN. A new APK containing the requested art is not available.
+- **Branding.** [Asset inventory and standards](BRANDING.md) identifies the currently shipped assets with SHA-256. The approved inline board is visually available, but its image bytes are needed before cropping and repackaging. Current artwork and signing identities were preserved.
+- **Functionality register.** [Source controls with action-level evidence](UI-VERIFICATION.tsv) starts from the prior source inventory and records unexercised declarations explicitly. See [UI runtime routes](UI-RUNTIME-ROUTES.tsv) for the browser census. The final hosted and physical suites remain open.
+- **Dependency audit.** Fresh npm audit reports found zero vulnerabilities across this repository’s root, Worker and Android wrapper lockfiles that are present.
+
+Before promoting this handover branch, review the intended deployment ref, rerun the protected acceptance workflow once its configuration is correct and compare the installed APK's signer and version with the new candidate. Use the existing [five-app physical device checklist](https://github.com/KonexaTech/Konexa-Delivery/blob/a2256ca7f9d8728b86f6705b12e39a3d999c13a9/PHYSICAL-DEVICE-TESTING.md).

@@ -1,0 +1,34 @@
+route	feature	open_and_back_result	observed_controls	nested_control_result
+NewChat	New message	PASS_FIXTURE	2	NOT_EXERCISED
+Contacts	Contacts	PASS_FIXTURE	2	NOT_EXERCISED
+CreateGroup	Create a group	PASS_FIXTURE	6	NOT_EXERCISED
+Calls	Calls	PASS_FIXTURE	7	NOT_EXERCISED
+Chats	Group calling	PASS_FIXTURE	12	NOT_EXERCISED
+Discover	Discover people	PASS_FIXTURE	7	NOT_EXERCISED
+Reels	Reels feed	PASS_FIXTURE	10	NOT_EXERCISED
+Status	Status updates	PASS_FIXTURE	7	NOT_EXERCISED
+CreateStatus	Create a status	PASS_FIXTURE	4	NOT_EXERCISED
+Followers	Followers	PASS_FIXTURE	2	NOT_EXERCISED
+Following	Following	PASS_FIXTURE	2	NOT_EXERCISED
+CreatorStudio	Creator studio	PASS_FIXTURE	9	NOT_EXERCISED
+CreatorContentManagement	My content	PASS_FIXTURE	2	NOT_EXERCISED
+LiveStreamSetup	Live rooms	PASS_FIXTURE	1	NOT_EXERCISED
+CreatorAnalytics	Creator analytics	PASS_FIXTURE	4	NOT_EXERCISED
+CreatorMonetization	Creator monetisation	PASS_FIXTURE	1	NOT_EXERCISED
+CreatorEarnings	Creator earnings	PASS_FIXTURE	1	NOT_EXERCISED
+CreatorSubscriptions	Creator subscriptions	PASS_FIXTURE	1	NOT_EXERCISED
+CreatorVerification	Creator verification	PASS_FIXTURE	1	NOT_EXERCISED
+CreatorBrandPartnerships	Brand partnerships	PASS_FIXTURE	1	NOT_EXERCISED
+AccountSettings	Account settings	PASS_FIXTURE	15	NOT_EXERCISED
+PrivacySettings	Privacy settings	PASS_FIXTURE	3	NOT_EXERCISED
+ChangePassword	Change password	PASS_FIXTURE	9	NOT_EXERCISED
+TwoStepVerification	Two-step verification	PASS_FIXTURE	2	NOT_EXERCISED
+ActiveSessions	Active sessions	PASS_FIXTURE	2	NOT_EXERCISED
+BlockedContacts	Blocked contacts	PASS_FIXTURE	3	NOT_EXERCISED
+KeyRecovery	Encryption key recovery	PASS_FIXTURE	6	NOT_EXERCISED
+TermsPrivacy	Terms and privacy	PASS_FIXTURE	8	NOT_EXERCISED
+Notifications	Notifications	PASS_FIXTURE	2	NOT_EXERCISED
+NotificationSettings	Notification settings	PASS_FIXTURE	8	NOT_EXERCISED
+ContentPreferences	Content preferences	PASS_FIXTURE	21	NOT_EXERCISED
+AdminModeration	Moderation centre	PASS_FIXTURE	1	NOT_EXERCISED
+PlatformPreferences	Language & accessibility	PASS_FIXTURE	15	NOT_EXERCISED

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, writeFile, copyFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, copyFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -38,4 +38,23 @@ test('native call permissions are declared once and hardware stays optional', as
     for (const permission of ['CAMERA','RECORD_AUDIO','MODIFY_AUDIO_SETTINGS']) assert.equal(xml.split('android.permission.' + permission).length - 1, 1);
     for (const device of ['camera','microphone']) assert(xml.includes('android:name="android.hardware.' + device + '" android:required="false"'));
   } finally { await rm(fixture, { recursive: true, force: true }); }
+});
+
+test('wrong launcher density is rejected before generated resources are changed', async () => {
+  const fixture = await mkdtemp(join(tmpdir(), 'konnekt-branding-invalid-'));
+  try {
+    for (const name of await readdir('.')) {
+      if (/^ic_launcher.*\.png$/.test(name) || name === 'splash.png') {
+        await copyFile(name, join(fixture, name));
+      }
+    }
+    await copyFile('ic_launcher.png', join(fixture, 'ic_launcher (8).png'));
+    assert.throws(
+      () => execFileSync(process.execPath, [resolve('scripts/android-assets.mjs')], {cwd: fixture, stdio: 'pipe'}),
+      /unexpected launcher dimensions/
+    );
+    await assert.rejects(stat(join(fixture, 'android')), {code: 'ENOENT'});
+  } finally {
+    await rm(fixture, {recursive: true, force: true});
+  }
 });
