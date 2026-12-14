@@ -1,0 +1,41 @@
+name: Report isolated Android private publication result
+on:
+  push:
+    branches: [docs/device-readiness-handover-20261214]
+    paths: [.github/workflows/verify-handover-publication.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-publication-evidence:
+    if: github.repository == 'KonexaTech/KONNEKT' && github.ref == 'refs/heads/docs/device-readiness-handover-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49299439438
+          name: KONNEKT-Staging-Build-Evidence-39f6b9864a0cb93516290c1d51ecea1f037befda
+          path: verified-evidence
+      - name: Report only the allowlisted publication status
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path('verified-evidence/private-publication.json').read_text())
+          if report.get('sourceCommit') != '39f6b9864a0cb93516290c1d51ecea1f037befda':
+              raise SystemExit('Publication report source differs from the reviewed build.')
+          if report.get('status') == 'PRIVATE_DRAFT_UPLOADED':
+              print('::notice title=KONNEKT private APK::PRIVATE_DRAFT_UPLOADED. Retrieve the APK in the approved private repository.')
+          elif report.get('status') == 'BLOCKED':
+              reason = report.get('reason')
+              if reason not in {'missing_KONNEKT_PRIVATE_APK_PUBLISH_TOKEN', 'existing_private_tag_never_overwritten'}:
+                  reason = 'Review the private publication report.'
+              print('::error title=KONNEKT private APK::BLOCKED: ' + reason)
+              raise SystemExit(1)
+          else:
+              raise SystemExit('Unexpected private publication status.')
+          PY

@@ -19,3 +19,9 @@ Updated 14 December 2026. Application evidence below is pinned to `39f6b9864a0cb
 3. On two approved devices, test account login, profile, messaging and call/notification interactions, permission denial and restart. Verify stable-signer update with retained synthetic data and leave existing installs intact.
 
 Inspect managed cloud connectivity and credential metadata again if settings change. An HTTP 403 from the repository Secrets API prevents metadata readback. Use guarded CI or permitted management-plane checks to distinguish credential absence from authorization and network denial. Record only sanitized outcomes and exact source/run IDs. Do not expose secret values, change production or bypass distribution guards.
+
+## Final blocker sprint
+
+A read-only Actions job reads the original Android run's publication report and emits only an allowlisted success or blocker. It cannot publish an APK or disclose a private link. Use its result to distinguish a missing publication binding from a completed private draft.
+
+[UI control inventory](UI-CONTROLS.tsv) lists source declarations and bindings, with file and line references. It includes legacy markup and dynamic control factories. Counts are source entries, not executed actions. Use the existing browser suites and controlled device checks for runtime role coverage.
