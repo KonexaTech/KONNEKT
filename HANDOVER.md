@@ -41,3 +41,5 @@ The [private publication evidence check](https://github.com/KonexaTech/KONNEKT/a
 - **Dependency audit.** Fresh npm audit reports found zero vulnerabilities across this repository’s root, Worker and Android wrapper lockfiles that are present.
 
 Before promoting this handover branch, review the intended deployment ref, rerun the protected acceptance workflow once its configuration is correct and compare the installed APK's signer and version with the new candidate. Use the existing [five-app physical device checklist](https://github.com/KonexaTech/Konexa-Delivery/blob/a2256ca7f9d8728b86f6705b12e39a3d999c13a9/PHYSICAL-DEVICE-TESTING.md).
+
+The final local unit run passed 127 tests and skipped the real PostgreSQL concurrency fixture. The browser run passed 89 tests and skipped its opt-in legacy bundle case. Web and mobile web builds passed. The three Android resource/permission checks also passed as a focused run.
